@@ -1,5 +1,8 @@
 const validator = require('validator');
+const fs = require('fs');
 const PhoneFormatter = require('../utils/phoneFormatter.utils');
+const CSVProcessor = require('../utils/csv.utils');
+const { uploadDir } = require('../utils/upload.utils');
 
 class SendWA {
   getStatus(req, res) {
@@ -104,14 +107,134 @@ class SendWA {
 
   async sendBulkMessages(req, res) {
     try {
-      const { csvFile, msg, phoneColumn = 'phone' } = req.body;
+      let { csvFile, msg, phoneColumn = 'phone' } = req.body;
 
-      if (!csvFile || !message)
+      msg = validator.escape(msg);
+      msg = validator.trim(msg);
+
+      if (!csvFile || !msg)
         return res.status(400).json({
           success: false,
           error: 'CSV file path and message are required',
         });
-    } catch (error) {}
+
+      if (!fs.existsSync(csvFile))
+        return res.status(400).json({
+          success: false,
+          error: 'CSV file not found',
+        });
+
+      const result = await CSVProcessor.processCSV(csvFile, phoneColumn);
+
+      if (!result.success)
+        return res.status(400).json({
+          success: false,
+          error: result.error,
+        });
+
+      const sendResults = [];
+      for (const numbers of result.numbers) {
+        try {
+          const msgResult = await req.whatsapp.sendMsg(numbers.formatted, msg);
+
+          sendResults.push({
+            success: true,
+            number: numbers.formatted,
+            ...msgResult,
+          });
+
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        } catch (sendError) {
+          sendResults.push({
+            success: false,
+            number: numbers.formatted,
+            error: sendError.error,
+          });
+        }
+      }
+
+      res.json({
+        success: true,
+        summary: {
+          totalNumbers: result.numbers.length,
+          successful: sendResults.filter((r) => r.success).length,
+          failed: sendResults.filter((r) => !r.success).length,
+        },
+        details: sendResults,
+      });
+    } catch (error) {
+      console.error('Bulk send error: ', error);
+      res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  }
+
+  async sendBulkUploaded(req, res) {
+    try {
+      let { msg, phoneColumn = 'phone' } = req.body;
+
+      msg = validator.escape(msg);
+      msg = validator.trim(msg);
+
+      if (!req.file || !msg)
+        return res.status(400).json({
+          success: false,
+          error: 'No file uploaded',
+        });
+
+      const filePath = req.file.path;
+
+      const result = await CSVProcessor.processCSV(filePath, phoneColumn);
+
+      if (!result.success) {
+        fs.unlinkSync(filePath);
+        return res.status(400).json({
+          success: false,
+          error: result.error,
+        });
+      }
+
+      const sendResults = [];
+      for (const numbers of result.numbers) {
+        try {
+          const msgResult = await req.whatsapp.sendMsg(numbers.formatted, msg);
+
+          sendResults.push({
+            success: true,
+            number: numbers.formatted,
+            ...msgResult,
+          });
+
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        } catch (sendError) {
+          sendResults.push({
+            success: false,
+            number: numbers.formatted,
+            error: sendError.error,
+          });
+        }
+      }
+
+      res.json({
+        success: true,
+        summary: {
+          totalNumbers: result.numbers.length,
+          successful: sendResults.filter((r) => r.success).length,
+          failed: sendResults.filter((r) => !r.success).length,
+        },
+        details: sendResults,
+      });
+    } catch (error) {
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+      res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
   }
 }
 

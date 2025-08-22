@@ -132,6 +132,28 @@ class CSVProcessor {
     }
   }
 
+  static async processUploadedCSV(filePath, phoneColumn = 'phone') {
+    try {
+      const csvData = await this.readCSV(filePath);
+      const phoneNumbers = this.extractPhoneNumbers(csvData, phoneColumn);
+
+      return {
+        success: true,
+        totalRows: csvData.length,
+        validNumbers: phoneNumbers.length,
+        invalidNumbers: csvData.length - phoneNumbers.length,
+        numbers: phoneNumbers,
+        filePath: filePath,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        error: err.message,
+        filePath: filePath,
+      };
+    }
+  }
+
   static async getCSVHeaders(filePath) {
     return new Promise((resolve, reject) => {
       fs.readFile(filePath, 'utf8', (err, data) => {
@@ -148,3 +170,5 @@ class CSVProcessor {
     });
   }
 }
+
+module.exports = CSVProcessor;

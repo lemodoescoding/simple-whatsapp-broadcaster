@@ -3,7 +3,7 @@ const express = require('express');
 const cors = require('cors');
 
 const WhatsappMiddleware = require('./utils/webwa.utils');
-const SendWA = require('./controllers/sendwa.controller');
+const sendWARoute = require('./routes/sendwa.routes');
 
 const whatsapp = new WhatsappMiddleware();
 
@@ -29,7 +29,11 @@ app.get('/', (req, res) => {
   res.sendFile(process.cwd() + '/views/index.html');
 });
 
-app.post('/api/sendwa', SendWA.sendMessageWA);
+app.get('/bulk', (req, res) => {
+  res.sendFile(process.cwd() + '/views/bulk.html');
+});
+
+app.use('/api/sendwa', sendWARoute);
 
 app.listen(port, () => {
   console.log('Server listening on port ', port);
