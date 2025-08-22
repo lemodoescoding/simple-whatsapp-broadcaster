@@ -78,6 +78,12 @@ class WhatsappMiddleware {
       qrCode: this.qrCode,
     };
   }
+
+  logoutClient() {
+    this.client.logout();
+    this.isReady = false;
+    this.qrCode = null;
+  }
 }
 
 module.exports = WhatsappMiddleware;
