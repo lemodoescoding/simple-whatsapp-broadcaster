@@ -86,6 +86,8 @@ class SendWA {
 
       const result = await req.whatsapp.sendMsg(formattedPh, msg_msg);
 
+      console.log('Message sent for ' + formattedPh);
+
       return res.json({
         success: true,
         data: {
@@ -206,6 +208,8 @@ class SendWA {
             number: numbers.formatted,
             ...msgResult,
           });
+
+          console.log('Message sent for ' + numbers.formatted);
 
           await new Promise((resolve) => setTimeout(resolve, 3000));
         } catch (sendError) {

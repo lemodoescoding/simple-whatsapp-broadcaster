@@ -24,10 +24,19 @@ const logEvents = async function (message, filename) {
 };
 
 const reqLogger = function (req, res, next) {
-  logEvents(`${req.method}\t${req.headers.origin}\t${req.url}`, 'reqLogs.txt');
+  logEvents(
+    `${req.method}\t${req.headers.origin}\t${req.url}\n`,
+    'reqLogs.txt',
+  );
   console.log(`${req.method} ${req.path}`);
 
   next();
 };
 
-module.exports = { logEvents, reqLogger };
+const wawebLogger = function (resultSend) {};
+
+const generalLogger = function (logLine, filePath) {
+  logEvents(logLine, filePath);
+};
+
+module.exports = { logEvents, reqLogger, wawebLogger, generalLogger };

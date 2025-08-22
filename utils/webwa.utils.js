@@ -38,6 +38,7 @@ class WhatsappMiddleware {
 
       this.client.on('disconnected', (dis) => {
         this.isReady = false;
+
         console.log('Whatsapp Client was logged out: ', dis);
       });
 
