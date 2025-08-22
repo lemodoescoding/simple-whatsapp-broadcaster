@@ -38,3 +38,13 @@ app.use('/api/sendwa', sendWARoute);
 app.listen(port, () => {
   console.log('Server listening on port ', port);
 });
+
+const onCloseSignal = () => {
+  whatsapp.logoutClient();
+
+  console.log('Server is shutting down...');
+  setTimeout(() => process.exit(0), 500);
+};
+
+process.on('SIGINT', onCloseSignal);
+process.on('SIGTERM', onCloseSignal);

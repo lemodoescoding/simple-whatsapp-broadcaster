@@ -60,8 +60,8 @@ class SendWA {
         });
       }
 
-      msg_msg = validator.trim(msg_msg);
-      msg_msg = validator.escape(msg_msg);
+      // msg_msg = validator.trim(msg_msg);
+      // msg_msg = validator.escape(msg_msg);
 
       if (!validator.isMobilePhone(ph_num)) {
         return res.status(400).json({
@@ -109,8 +109,8 @@ class SendWA {
     try {
       let { csvFile, msg, phoneColumn = 'phone' } = req.body;
 
-      msg = validator.escape(msg);
-      msg = validator.trim(msg);
+      // msg = validator.escape(msg);
+      // msg = validator.trim(msg);
 
       if (!csvFile || !msg)
         return res.status(400).json({
@@ -175,8 +175,8 @@ class SendWA {
     try {
       let { msg, phoneColumn = 'phone' } = req.body;
 
-      msg = validator.escape(msg);
-      msg = validator.trim(msg);
+      // msg = validator.escape(msg);
+      // msg = validator.trim(msg);
 
       if (!req.file || !msg)
         return res.status(400).json({
