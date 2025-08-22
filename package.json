@@ -1,0 +1,25 @@
+{
+  "name": "sendwa",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "lemodoescoding",
+  "license": "ISC",
+  "description": "This is a test for NAWASENA assignment",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "date-fns": "^4.1.0",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "qrcode-terminal": "^0.12.0",
+    "uuid": "^11.1.0",
+    "validator": "^13.15.15",
+    "whatsapp-web.js": "^1.32.0"
+  }
+}

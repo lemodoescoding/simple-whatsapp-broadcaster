@@ -1,0 +1,47 @@
+<!doctype html>
+
+<html>
+  <head>
+    <title>Web Automation Send Message Microservice | IF061</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://cdn.freecodecamp.org/universal/favicons/favicon-16x16.png"
+    />
+    <link href="/public/style.css" rel="stylesheet" type="text/css" />
+  </head>
+
+  <body>
+    <h1>Web Automation Send Message Microservice</h1>
+    <main>
+      <section>
+        <form action="api/sendwa" method="POST">
+          <fieldset>
+            <legend>Send Message</legend>
+            <label for="ph_num">Phone Number:</label>
+            <input
+              id="ph_num"
+              type="text"
+              name="ph_num"
+              placeholder="62xxxxxxx"
+              required
+            /><br /><br />
+            <label for="msg">Message: </label>
+            <input
+              type="text"
+              name="msg"
+              id="msg"
+              placeholder="Put your message here"
+              required
+            />
+            <br /><br />
+            <input type="submit" value="POST URL" />
+          </fieldset>
+        </form>
+      </section>
+    </main>
+    <footer>
+      <p>By <a href="https://www.freecodecamp.org/">freeCodeCamp</a></p>
+    </footer>
+  </body>
+</html>
