@@ -86,7 +86,7 @@ class SendWA {
 
       const result = await req.whatsapp.sendMsg(formattedPh, msg_msg);
 
-      console.log('Message sent for ' + formattedPh);
+      console.log('[WA Client] Message sent for ' + formattedPh);
 
       return res.json({
         success: true,

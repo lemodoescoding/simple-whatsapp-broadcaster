@@ -11,26 +11,31 @@ class WhatsappMiddleware {
 
   init() {
     return new Promise((resolve, reject) => {
+      console.log('[WA Client] Configuring Whatsapp client...');
       this.client = new Client({
         authStrategy: new LocalAuth(),
         puppeteer: {
           headless: true,
           args: ['--no-sandbox', '--disable-setuid-sandbox'],
         },
+        deviceName: process.env.CLIENT_DEVICE_NAME || 'WEB_AUTOMATION',
       });
 
       this.client.on('qr', (qr) => {
         this.qrCode = qr;
-        console.log('QR CODE RECEIVED ', qr);
+        console.log('[WA Client] QR CODE RECEIVED ', qr);
         qrcode.generate(qr, { small: true });
         generalLogger('QR Code received: ' + qr, 'wawebLog.txt');
+        console.log(
+          'Scan above QR-code on your main Whatsapp client (Linked Devices)',
+        );
 
         resolve({ status: 'qr_required', qr });
       });
 
       this.client.on('ready', () => {
         this.isReady = true;
-        generalLogger('Whatsapp client is ready', 'wawebLog.txt');
+        generalLogger('[WA Client] Whatsapp client is ready', 'wawebLog.txt');
 
         console.log('Whatsapp Client is ready!');
         resolve({ status: 'ready' });
@@ -38,7 +43,10 @@ class WhatsappMiddleware {
 
       this.client.on('auth_failure', (msg) => {
         console.error('Auth Failed: ', msg);
-        generalLogger('Auth Failed, error : ' + msg, 'wawebLog.txt');
+        generalLogger(
+          '[WA Client] Auth Failed, error : ' + msg,
+          'wawebLog.txt',
+        );
 
         reject(new Error('Auth Failed: ' + msg));
       });
@@ -46,7 +54,7 @@ class WhatsappMiddleware {
       this.client.on('disconnected', (dis) => {
         this.isReady = false;
         generalLogger('Whatsapp Client logged out: ' + dis, 'wawebLog.txt');
-        console.log('Whatsapp Client was logged out: ', dis);
+        console.log('[WA Client] Whatsapp Client was logged out: ', dis);
       });
 
       this.client.initialize();
@@ -63,7 +71,7 @@ class WhatsappMiddleware {
   async sendMsg(number, message) {
     if (!this.isReady) {
       generalLogger('Error: Whatsapp client not ready yet', 'wawebLog.txt');
-      throw new Error('Whatsapp Client is not ready');
+      throw new Error('[WA Client] Whatsapp Client is not ready');
     }
 
     try {
@@ -76,7 +84,7 @@ class WhatsappMiddleware {
       );
       return { success: true, messageId: result.id };
     } catch (error) {
-      console.error('Send message error: ', error);
+      console.error('[WA Client] Send message error: ', error);
       throw error;
     }
   }
