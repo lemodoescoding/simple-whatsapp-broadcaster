@@ -1,5 +1,6 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
+const { generalLogger } = require('./logger.utils');
 
 class WhatsappMiddleware {
   constructor() {
@@ -22,23 +23,29 @@ class WhatsappMiddleware {
         this.qrCode = qr;
         console.log('QR CODE RECEIVED ', qr);
         qrcode.generate(qr, { small: true });
+        generalLogger('QR Code received: ' + qr, 'wawebLog.txt');
+
         resolve({ status: 'qr_required', qr });
       });
 
       this.client.on('ready', () => {
         this.isReady = true;
+        generalLogger('Whatsapp client is ready', 'wawebLog.txt');
+
         console.log('Whatsapp Client is ready!');
         resolve({ status: 'ready' });
       });
 
       this.client.on('auth_failure', (msg) => {
         console.error('Auth Failed: ', msg);
+        generalLogger('Auth Failed, error : ' + msg, 'wawebLog.txt');
+
         reject(new Error('Auth Failed: ' + msg));
       });
 
       this.client.on('disconnected', (dis) => {
         this.isReady = false;
-
+        generalLogger('Whatsapp Client logged out: ' + dis, 'wawebLog.txt');
         console.log('Whatsapp Client was logged out: ', dis);
       });
 
@@ -55,6 +62,7 @@ class WhatsappMiddleware {
 
   async sendMsg(number, message) {
     if (!this.isReady) {
+      generalLogger('Error: Whatsapp client not ready yet', 'wawebLog.txt');
       throw new Error('Whatsapp Client is not ready');
     }
 
@@ -62,6 +70,10 @@ class WhatsappMiddleware {
       const chatId = number.includes('@c.us') ? number : `${number}@c.us`;
       const result = await this.client.sendMessage(chatId, message);
 
+      generalLogger(
+        'Whatsapp message sent! messageId: ' + result.id.id,
+        'wawebLog.txt',
+      );
       return { success: true, messageId: result.id };
     } catch (error) {
       console.error('Send message error: ', error);
@@ -84,6 +96,18 @@ class WhatsappMiddleware {
     this.client.logout();
     this.isReady = false;
     this.qrCode = null;
+
+    generalLogger('Client Logout', 'wawebLog.txt');
+    console.log('Client logout...');
+  }
+
+  destroyClient() {
+    this.client.destroy();
+    this.isReady = false;
+    this.qrCode = null;
+
+    generalLogger('Client Destroyed/logout-ed', 'wawebLog.txt');
+    console.log('Client destroyed...');
   }
 }
 

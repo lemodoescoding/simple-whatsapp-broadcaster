@@ -43,7 +43,7 @@ app.listen(port, () => {
 });
 
 const onCloseSignal = () => {
-  whatsapp.logoutClient();
+  whatsapp.destroyClient();
 
   console.log('Server is shutting down...');
   setTimeout(() => process.exit(0), 500);

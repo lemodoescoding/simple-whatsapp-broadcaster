@@ -33,10 +33,8 @@ const reqLogger = function (req, res, next) {
   next();
 };
 
-const wawebLogger = function (resultSend) {};
-
 const generalLogger = function (logLine, filePath) {
-  logEvents(logLine, filePath);
+  logEvents(`${logLine}\n`, filePath);
 };
 
-module.exports = { logEvents, reqLogger, wawebLogger, generalLogger };
+module.exports = { logEvents, reqLogger, generalLogger };
