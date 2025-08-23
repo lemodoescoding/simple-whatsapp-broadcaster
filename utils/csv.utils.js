@@ -1,5 +1,6 @@
 const fs = require('fs');
 const PhoneFormatter = require('./phoneFormatter.utils');
+const TemplateParser = require('./templateparse.utils');
 
 class CSVProcessor {
   static async readCSV(filepath) {
@@ -168,6 +169,31 @@ class CSVProcessor {
         resolve(headers);
       });
     });
+  }
+
+  static async getCSVHeadersFile(filePath) {
+    const csvData = await this.readCSV(filePath);
+    if (csvData.length === 0) return [];
+
+    return Object.keys(csvData[0]);
+  }
+
+  static async validateTemplateMessageCSV(filePath, message) {
+    try {
+      const headers = await this.getCSVHeadersFile(filePath);
+      const validation = TemplateParser.validateTemplate(message, headers);
+
+      return {
+        success: true,
+        validation: validation,
+        headers: headers,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        error: err.message,
+      };
+    }
   }
 }
 

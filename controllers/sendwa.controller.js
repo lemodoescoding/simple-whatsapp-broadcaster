@@ -3,6 +3,7 @@ const fs = require('fs');
 const PhoneFormatter = require('../utils/phoneFormatter.utils');
 const CSVProcessor = require('../utils/csv.utils');
 const { uploadDir } = require('../utils/upload.utils');
+const TemplateParser = require('../utils/templateparse.utils');
 
 class SendWA {
   getStatus(req, res) {
@@ -46,6 +47,10 @@ class SendWA {
         error: err.message,
       });
     }
+  }
+
+  parseVariable(message, rowData) {
+    return TemplateParser.parseTemplate(message, rowData);
   }
 
   async sendMessageWA(req, res) {
@@ -188,6 +193,31 @@ class SendWA {
 
       const filePath = req.file.path;
 
+      const validation = await CSVProcessor.validateTemplateMessageCSV(
+        filePath,
+        msg,
+      );
+
+      if (!validation.success) {
+        fs.unlinkSync(filePath);
+        return res.status(400).json({
+          success: false,
+          error: validation.error,
+        });
+      }
+
+      if (!validation.validation.isValid) {
+        fs.unlinkSync(filePath);
+        return res.status(400).json({
+          success: false,
+          error: 'Template variables not found in CSV',
+          details: {
+            missing: validation.validation.missing,
+            avail: validation.validation.avail,
+          },
+        });
+      }
+
       const result = await CSVProcessor.processCSV(filePath, phoneColumn);
 
       if (!result.success) {
@@ -201,17 +231,22 @@ class SendWA {
       const sendResults = [];
       for (const numbers of result.numbers) {
         try {
-          const msgResult = await req.whatsapp.sendMsg(numbers.formatted, msg);
+          const new_msg = TemplateParser.parseTemplate(msg, numbers.rowData);
+          const msgResult = await req.whatsapp.sendMsg(
+            numbers.formatted,
+            new_msg,
+          );
 
           sendResults.push({
             success: true,
             number: numbers.formatted,
+            message: new_msg,
             ...msgResult,
           });
 
           console.log('Message sent for ' + numbers.formatted);
 
-          await new Promise((resolve) => setTimeout(resolve, 3000));
+          await new Promise((resolve) => setTimeout(resolve, 5000));
         } catch (sendError) {
           sendResults.push({
             success: false,
