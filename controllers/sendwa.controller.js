@@ -180,7 +180,9 @@ class SendWA {
 
   async sendBulkUploaded(req, res) {
     try {
-      let { msg, phoneColumn = 'phone' } = req.body;
+      let { send_interval, msg, phoneColumn = 'phone' } = req.body;
+
+      send_interval = Number(send_interval) ?? 3;
 
       // msg = validator.escape(msg);
       // msg = validator.trim(msg);
@@ -246,7 +248,9 @@ class SendWA {
 
           console.log('Message sent for ' + numbers.formatted);
 
-          await new Promise((resolve) => setTimeout(resolve, 5000));
+          await new Promise((resolve) =>
+            setTimeout(resolve, 1000 * send_interval),
+          );
         } catch (sendError) {
           sendResults.push({
             success: false,
