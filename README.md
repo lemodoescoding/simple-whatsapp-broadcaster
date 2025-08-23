@@ -1,8 +1,8 @@
-### Web Automation Send Message Microservice
+### Whatsapp Automation Send Message Microservice
 
 ##### Prerequisites:
 
-Node.js installed (> v18.x.x)
+Node.js installed (> v18)
 
 ##### Usage and Guide
 
@@ -30,10 +30,11 @@ npm run start
 
 ```
 
-4. You will see a QR-Code displayed on your terminal, scan it using your Whatsapp mobile phone client
-   and go to the Linked Devices.
+4. You will see a QR-Code displayed on your terminal, open up your Mobile App Whatsapp and go to the Linked Devices, and
+   scan the QR-code.
 
-5. If everything goes well, the console log will shows 'Whatsapp client is ready'
+5. If everything goes well, the console log will shows 'Whatsapp client is ready' and there will be a new session
+   that belongs to the microservice (on my system it is indicated by an session of Google Chrome on Mac OS).
 
 ##### Send message
 
@@ -47,4 +48,4 @@ npm run start
 8. If you want to close the microservice, just hit Ctrl+C on the terminal where the process is running, it will logout your Whatsapp session used to send message by this microservice
 9. If you want to make sure the linked device used by this microservice has fully destroyed or logged-out, head over to your phone and manually log out the session (usually it is indicated by the Chrome device and labeled 'Mac OS')
 
-by lemodoescoding | IF-061
+by lemodoescoding
