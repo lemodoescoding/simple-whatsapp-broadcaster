@@ -1,6 +1,9 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
+const fs = require('fs');
+const fsPromise = require('fs/promises');
 const { generalLogger } = require('./logger.utils');
+const path = require('path');
 
 class WhatsappMiddleware {
   constructor() {
@@ -10,6 +13,15 @@ class WhatsappMiddleware {
   }
 
   init() {
+    // if (!fs.existsSync(path.join(__dirname, '..', 'logs'))) {
+    //   await fsPromise.mkdir(path.join(__dirname, '..', 'logs'));
+    // }
+    //
+    // await fsPromise.appendFile(
+    //   path.join(__dirname, '..', 'logs', 'wachat_logs.json'),
+    //   JSON.stringify({}),
+    // );
+
     return new Promise((resolve, reject) => {
       console.log('[WA Client] Configuring Whatsapp client...');
       this.client = new Client({
@@ -35,9 +47,9 @@ class WhatsappMiddleware {
 
       this.client.on('ready', () => {
         this.isReady = true;
-        generalLogger('[WA Client] Whatsapp client is ready', 'wawebLog.txt');
+        generalLogger('Whatsapp client is ready', 'wawebLog.txt');
 
-        console.log('Whatsapp Client is ready!');
+        console.log('[WA Client] Whatsapp Client is ready!');
         resolve({ status: 'ready' });
       });
 
@@ -50,6 +62,19 @@ class WhatsappMiddleware {
 
         reject(new Error('Auth Failed: ' + msg));
       });
+
+      // this.client.on('message_create', (msg) => {
+      //   const now = new Date();
+      //   console.log(
+      //     `[WA Client] Message created on ${now.toISOString()} from ${msg.from} to ${msg.to} by ${msg.author}`,
+      //   );
+      //   // console.log(msg);
+      //
+      //   generalLogger(
+      //     `Message created on ${now.toISOString()} from ${msg.from} to ${msg.to} by ${msg.author}`,
+      //     'wawebLog.txt',
+      //   );
+      // });
 
       this.client.on('disconnected', (dis) => {
         this.isReady = false;
@@ -82,6 +107,8 @@ class WhatsappMiddleware {
         'Whatsapp message sent! messageId: ' + result.id.id,
         'wawebLog.txt',
       );
+
+      console.log(`[WA Client] Message sent! messageId: ${result.id.id}`);
       return { success: true, messageId: result.id };
     } catch (error) {
       console.error('[WA Client] Send message error: ', error);
