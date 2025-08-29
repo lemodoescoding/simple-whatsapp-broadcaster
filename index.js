@@ -39,7 +39,7 @@ app.get('/bulk', (req, res) => {
 app.use('/api/sendwa', sendWARoute);
 
 app.listen(port, () => {
-  console.log('Server listening on port ', port);
+  console.log('Server listening on port', port);
 });
 
 const onCloseSignal = () => {

@@ -25,12 +25,11 @@ class WhatsappMiddleware {
     return new Promise((resolve, reject) => {
       console.log('[WA Client] Configuring Whatsapp client...');
       this.client = new Client({
-        authStrategy: new LocalAuth(),
-        puppeteer: {
-          headless: true,
-          args: ['--no-sandbox', '--disable-setuid-sandbox'],
-        },
-        deviceName: process.env.CLIENT_DEVICE_NAME || 'WEB_AUTOMATION',
+        // authStrategy: new LocalAuth(),
+        // puppeteer: {
+        //   headless: true,
+        //   args: ['--no-sandbox', '--disable-setuid-sandbox'],
+        // },
       });
 
       this.client.on('qr', (qr) => {

@@ -54,6 +54,13 @@ class SendWA {
   }
 
   async sendMessageWA(req, res) {
+    if (!req.whatsapp.isReady) {
+      return res.status(400).json({
+        success: false,
+        error: 'Whatsapp Client is not ready yet',
+      });
+    }
+
     try {
       let ph_num = req.body.ph_num;
       let msg_msg = req.body.msg;
@@ -113,6 +120,13 @@ class SendWA {
   }
 
   async sendBulkMessages(req, res) {
+    if (!req.whatsapp.isReady) {
+      return res.status(400).json({
+        success: false,
+        error: 'Whatsapp Client is not ready yet',
+      });
+    }
+
     try {
       let { csvFile, msg, phoneColumn = 'phone' } = req.body;
 
@@ -179,6 +193,13 @@ class SendWA {
   }
 
   async sendBulkUploaded(req, res) {
+    if (!req.whatsapp.isReady) {
+      return res.status(400).json({
+        success: false,
+        error: 'Whatsapp Client is not ready yet',
+      });
+    }
+
     try {
       let { send_interval, msg, phoneColumn = 'phone' } = req.body;
 
